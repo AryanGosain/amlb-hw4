@@ -1,0 +1,8 @@
+data/
+cache/
+.venv/
+__pycache__/
+fallback/
+research/
+.DS_Store
+.ruff_cache/

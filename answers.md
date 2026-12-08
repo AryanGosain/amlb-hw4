@@ -1,3 +1,6 @@
+GitHub: https://github.com/AryanGosain/amlb-hw4
+Commit: 12f8fc60f66dee108feedd9000f1dc6f3bf80906
+
 ## 1. Ranking and calibration
 
 AUC counts how often a holder outranks a nonholder, with half credit for ties. Any strictly increasing transformation of the cosines preserves every comparison. I would also calibrate scores on earlier listings and compute the Brier score, the mean squared error of the predicted probabilities. It penalises a confident wrong call more than a close one. With very few buyers, forecasting a tiny probability for everyone can earn a low Brier score even when the top of the call list is useless.

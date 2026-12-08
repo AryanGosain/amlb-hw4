@@ -3,7 +3,7 @@ Commit: 12f8fc60f66dee108feedd9000f1dc6f3bf80906
 
 ## 1. Ranking and calibration
 
-AUC counts how often a holder outranks a nonholder, with half credit for ties. Any strictly increasing transformation of the cosines preserves every comparison. I would also calibrate scores on earlier listings and compute the Brier score, the mean squared error of the predicted probabilities. It penalises a confident wrong call more than a close one. With very few buyers, forecasting a tiny probability for everyone can earn a low Brier score even when the top of the call list is useless.
+AUC counts how often a holder ranks above a nonholder, with half credit for ties. A strictly increasing transformation preserves that order. I would use earlier listings to convert cosines to buying probabilities, then measure the Brier score, the average squared difference between each probability and the outcome. Brier penalises probabilities that are too high or too low even when AUC rewards the ordering. Summing the probabilities estimates the buyer count. When buyers are rare, predicting a tiny probability for everyone can earn a low Brier score while producing a useless call list.
 
 ## 2. Construction objective
 
@@ -15,7 +15,7 @@ Yes. Giving every stock the appetite direction scored 0.785 on August Test 1. Ev
 
 ## 4. Two other decisions
 
-A pension plan hiring a second manager could use manager similarity to flag mandates that duplicate its existing exposure. I would check overlap across the full portfolios over several years and compare drawdowns. A CFO choosing peers for shareholder communications could compare the 14 taste coordinates to identify companies whose investors may ask similar questions. Before adopting a peer, I would compare its business mix and the questions analysts actually asked on earnings calls.
+For a follow-on offering, I would shortlist investors who score high on the new-listing appetite axis and whose taste fits the issuer. Before booking meetings, I would check whether those investors placed orders in similar follow-ons at the proposed discount. A CFO choosing peers for shareholder communications could compare the 14 stock taste coordinates to find companies that attract similar investors. I would check their business mix and past earnings-call questions before using them as peers.
 
 ## 5. What a holding reveals
 

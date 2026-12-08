@@ -1,26 +1,34 @@
 # Who should be in the room?
 
-Past IPO ownership tells me whom to call first. Filing text and industry help me decide which of those investors might prefer this particular business.
+Investors differ in their appetite for new listings. Cosine ignores length, so I tilt each investor towards or away from a shared new-listing axis. I learn investor taste from holdings, then map a new listing's pre-IPO filing text and industry code (SIC) into that same space.
 
-## What was public
+## Data and cutoffs
 
-I kept holdings and filing records public by 2 March 2026. For an established stock, I used annual reports available by that date. For every IPO, including the 2025 listings, I required the issuer filing and acceptance dates to precede listing. Only a new 2026 issuer's own features can advance past 2 March. I read SIC from the dated EDGAR header. The parquet records accessions, dates and source URLs for 331 issuer filings and 782 manager reports.
+I used holdings, manager reports and established stocks’ annual reports public by 2 March 2026. For every IPO, including the 2025 listings, both the filing and acceptance dates had to precede listing. Only a 2026 issuer's own information can advance past 2 March. SIC comes from dated EDGAR headers. The parquet records dates, accessions and URLs for 331 issuer filings and 782 manager reports.
 
-I extracted up to 1,050 words from each usable business passage. I masked the issuer's name, short forms, declared aliases and ticker. I ran BAAI/bge-base-en-v1.5 locally at revision `70e8c52057794ed37381f7da00a03097927500a7`. I averaged normalised CLS embeddings from up to three evenly spaced 224-token windows, then normalised the average. All 197 stocks have a dated passage. The offline rebuild reads the saved embeddings.
+I masked the issuer's name, short forms, declared aliases and ticker in up to 1,050 words from each usable business passage. I ran BAAI/bge-base-en-v1.5 locally at revision `70e8c52057794ed37381f7da00a03097927500a7`. I averaged the normalised summary vectors from up to three evenly spaced 224-token windows and normalised the result. All 197 stocks have a dated passage. The offline rebuild reads the saved vectors.
 
-## How I assigned the 16 coordinates
+## Stocks with holdings and their investors
 
-I averaged binary ownership over quarters when the manager filed and the stock traded. Each quarter gets half the weight of the next. A reported position counts even if its dollar value rounds to zero. I took a rank-14 SVD, multiplied both factor tables by the square roots of the retained singular values, and normalised their rows. The 100 established stocks and 33 IPOs from 2025 with any reported ownership use these stock directions. A manager with no observed holdings gets the mean taste direction, normalised.
+I averaged whether each investor held the stock across quarters when it filed and the stock traded. Each quarter gets half the weight of the next. A reported holding counts even if its value rounds to zero. A rank-14 SVD summarises shared ownership. I split each pattern’s weight equally between stocks and investors, then normalised their vectors. This gives taste directions to investors, 100 established stocks and 33 IPOs from 2025 with holdings. An investor with no holdings takes the average investor direction.
 
-Rare holdings helped match IPOs. I therefore made a second rank-14 SVD after weighting stocks by inverse manager frequency and normalising portfolio rows. I used least squares to express its manager–stock cosines in the original manager coordinates. To predict a cold stock's direction, I centred these stock targets and used kernel ridge with penalty one. Half the kernel is the fraction of matching one-, two- and four-digit SIC prefixes. Half is filing-vector cosine after centring on observed stocks and normalising. Only stocks with public holdings train this map.
+## Listings without holdings
 
-The handout fixes 16 dimensions. I kept 14 for taste and reserved two to control cosine geometry. A manager's 15th coordinate is its centred percentile rank in the number of past IPOs it held at their first quarter-end, scaled to ±0.75. Its taste coordinates fill the remaining length. Before there is any IPO history, I rank the number of share securities in its full 13F that were absent from the prior portfolios of managers reporting in both quarters. With only one quarter I use the inverse ranking of its established-stock portfolio share. These historical proxies use dated 13Fs, never December manager totals.
+I gave more weight to stocks with fewer holders, normalised each portfolio and ran a second rank-14 SVD. I used least squares to approximate its investor–stock scores in the original taste coordinates. Subtracting the average stock profile highlights what distinguishes each stock's buyers.
 
-The 20 unheld 2025 IPOs and all 44 new IPOs get 0.8 times their predicted taste direction, capped at unit length before scaling. Their appetite coordinate is 0.6. The last coordinate completes a unit vector and is zero for every manager. Observed stocks use zero for both extra coordinates.
+Two clues predict that difference with equal weight. Industry similarity is the fraction of matching one-, two- and four-digit SIC prefixes. For text similarity, I subtract the average filing vector of stocks with holdings, then compare directions by cosine. Only stocks with holdings train this rule. A penalty of one limits large fitted weights.
+
+## Why 16 coordinates
+
+Of the required 16 coordinates, 14 capture taste. For the 15th, I rank managers by past IPOs held at their first quarter-end and scale the ranks to ±0.75. I rescale taste so appetite changes the investor's angle. Without IPO history, I rank managers by the number of share securities in their full 13Fs that no manager reporting both quarters held the previous quarter. With only one quarter, a smaller established-stock share earns a higher rank.
+
+The 20 unheld 2025 IPOs and all 44 new IPOs get 0.8 times their predicted taste vector after I cap its size at one. Each gets 0.6 on the shared appetite axis. The last coordinate keeps stocks equally scaled. Managers have zero there, so it adds nothing to the dot product. Observed stocks have zero in both extra coordinates.
 
 ## Evidence
 
-I froze all inputs on 15 August 2025, using public March and June reports. I measured IPO holdings at the first quarter-end on or after listing among filers, requiring at least three holders. For existing stocks I scored June nonholders against December ownership within popularity quartiles. I applied the three-new-holder rule. A common share-ratio screen flagged no splits and can miss mergers. The course selected the stock and manager universe in December.
+I froze inputs on 15 August 2025 using public March and June reports. IPOs needed at least three holders among filers at the first quarter-end on or after listing. For each investor, I ranked stocks absent in June against ownership in December. I compared stocks within popularity quartiles and required at least three new holders per stock. A share-ratio check flagged no splits and can miss mergers. The course chose stocks and managers in December. Eight IPOs had already listed by the cutoff, and only 12 of the 22 had eligible filings.
+
+The selected model's middle half spanned 0.786–0.870 across 22 listings, 0.500–0.833 across 230 listing pairs and 0.517–0.778 across 149 investors.
 
 | Model | Investor AUC | IPO matching | New holdings AUC |
 |---|---:|---:|---:|
@@ -30,4 +38,4 @@ I froze all inputs on 15 August 2025, using public March and June reports. I mea
 | Implicit ALS | 0.631 | 0.621 | 0.622 |
 | Selected | 0.810 | 0.640 | 0.636 |
 
-The middle halves were 0.786–0.870 across 22 listings, 0.500–0.833 across 230 listing pairs and 0.517–0.778 across 149 investors. With the improved appetite and taste factors, SIC alone scored 0.651 on matching in the strict freeze. Eight IPOs had already listed, and my August data had eligible issuer filings for only 12 of the 22. On the 14 still to come, I kept the August fit fixed and supplied each issuer's prelisting filing. Text plus SIC scored 0.837/0.697 versus 0.814/0.603 for SIC. That timing matches the assignment. Paired 95% intervals for the gains were 0.013 to 0.035 and −0.032 to 0.245, respectively. The investor-ranking gain was clearer.
+In the strict August test, SIC alone scored 0.651 on IPO matching versus 0.640 with text, using the same investor and taste factors. For the 14 upcoming listings, adding prelisting text to SIC with the August model fixed raised investor AUC from 0.814 to 0.837 and IPO matching from 0.603 to 0.697. The paired 95% intervals for those gains were 0.013 to 0.035 for ranking and −0.032 to 0.245 for matching, so only the ranking gain was clearly positive.

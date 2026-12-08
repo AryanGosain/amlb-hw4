@@ -7,7 +7,7 @@ AUC counts how often a holder ranks above a nonholder, with half credit for ties
 
 ## 2. Construction objective
 
-For recency-weighted ownership and its row-normalised TF–IDF version, I separately minimise $\|X-UV^T\|_F^2$ at rank 14. I then minimise $\|PB-A\|_F^2$, where P contains unit binary manager factors and A contains TF–IDF cosines. Unit-penalty kernel ridge predicts the centred stock targets from SIC and filing text. An absent holding in a filed, tradable quarter is a zero. Missing reports and quarters before listing carry no weight. Two coordinates handle appetite and length, leaving 14 taste axes that can merge distinct specialist mandates.
+For recency-weighted ownership and its row-normalised TF–IDF version, I separately minimise $\|X-UV^T\|_F^2$ at rank 14. I then minimise $\|PB-A\|_F^2$, where P contains unit binary manager factors and A contains TF–IDF cosines. Unit-penalty kernel ridge predicts the centred stock targets from SIC and filing text. An absent holding in a filed, tradable quarter is a zero. Missing reports and quarters before listing carry no weight. Investors share one IPO appetite axis. Padding equalises stock lengths without affecting scores. Fourteen taste axes can merge two specialist mandates.
 
 ## 3. Identical stocks
 
